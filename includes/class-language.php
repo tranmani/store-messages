@@ -66,6 +66,11 @@ class Language {
 		foreach ( [ 'subject', 'heading', 'preheader' ] as $key ) {
 			$tpl[ $key ] = self::translate_text( (string) ( $tpl[ $key ] ?? '' ), $lang );
 		}
+		// The body too, before placeholders are filled: a dictionary entry such as
+		// "Hi {first_name}," then matches every recipient, not just one rendered name.
+		if ( isset( $tpl['body'] ) && is_string( $tpl['body'] ) ) {
+			$tpl['body'] = self::translate_html( $tpl['body'], $lang );
+		}
 		return $tpl;
 	}
 
@@ -81,9 +86,11 @@ class Language {
 		$previous              = $GLOBALS['ovml_tlang'] ?? null;
 		$GLOBALS['ovml_tlang'] = $lang;
 		$switched              = switch_to_locale( ovml_locale( $lang ) );
+		add_filter( 'woocommerce_date_format', [ __CLASS__, 'date_format' ], 99 );
 		try {
 			return $fn();
 		} finally {
+			remove_filter( 'woocommerce_date_format', [ __CLASS__, 'date_format' ], 99 );
 			if ( $switched ) {
 				restore_previous_locale();
 			}
@@ -101,6 +108,14 @@ class Language {
 			$html = \OverlayML\Dictionary::translate_html( $html, $lang );
 		}
 		return $html;
+	}
+
+	/**
+	 * Date format in the language being rendered: the site format is a dictionary
+	 * phrase too, so "F j, Y" can become "j F Y" in French ("2 décembre 2027").
+	 */
+	public static function date_format( $format ) {
+		return function_exists( 'ovml_t' ) ? ovml_t( (string) $format ) : $format;
 	}
 
 	public static function translate_text( $text, $lang ) {

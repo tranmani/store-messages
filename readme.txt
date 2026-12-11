@@ -5,7 +5,7 @@ Requires at least: 6.4
 Tested up to: 6.8
 Requires PHP: 8.1
 Requires Plugins: woocommerce
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,6 +54,10 @@ Use the `stms_update_repository` filter, or turn update checks off on the Settin
 
 == Changelog ==
 
+
+= 1.4.2 =
+* Template text (body included) is translated before placeholders are filled, so translations work for every recipient's name, code and date.
+* Dates in emails use the recipient language's date format.
 = 1.4.1 =
 * The My account checkbox now also appears on the registration form (WooCommerce's own and theme login/register popups that use WooCommerce's register hooks). Unticked by default; ticking it subscribes the new customer, who then gets the welcome email and code. Accounts created at checkout still use the checkout checkbox.
 
