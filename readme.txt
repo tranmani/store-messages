@@ -5,7 +5,7 @@ Requires at least: 6.4
 Tested up to: 6.8
 Requires PHP: 8.1
 Requires Plugins: woocommerce
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,6 +53,9 @@ Yes. Administrators keep their HTML exactly as written; other users are limited 
 Use the `stms_update_repository` filter, or turn update checks off on the Settings tab.
 
 == Changelog ==
+
+= 1.4.1 =
+* The My account checkbox now also appears on the registration form (WooCommerce's own and theme login/register popups that use WooCommerce's register hooks). Unticked by default; ticking it subscribes the new customer, who then gets the welcome email and code. Accounts created at checkout still use the checkout checkbox.
 
 = 1.4.0 =
 * Automatic emails: WooCommerce's and WordPress's own emails can use your own text, each as a template on the Templates tab, switched on per email on the Settings tab. Covers order received, on hold, complete (with the tracking link), refunded (full and partial, with the amount and reason of that refund), payment failed, cancelled, order details / invoice, password reset, new account, email confirmation, password and email address changed, privacy requests, and the new order / cancelled / failed emails to the store.

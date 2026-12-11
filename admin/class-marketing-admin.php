@@ -348,7 +348,7 @@ class Marketing_Admin {
 						</select>
 					</div>
 					<div class="stms-field stms-switches">
-						<?php $check( 'signup[account]', ! empty( $s['account'] ), __( 'Checkbox in My account', 'store-messages' ), __( 'On Account details, so customers can subscribe or unsubscribe themselves.', 'store-messages' ) ); ?>
+						<?php $check( 'signup[account]', ! empty( $s['account'] ), __( 'Checkbox in My account', 'store-messages' ), __( 'On Account details, so customers can subscribe or unsubscribe themselves, and on the registration form.', 'store-messages' ) ); ?>
 					</div>
 					<?php $text( 'account_label', __( 'My account checkbox text', 'store-messages' ) ); ?>
 					<p class="stms-hint"><?php echo wp_kses_post( __( 'A sign-up form anywhere: <code>[store_messages_signup heading="Our newsletter" button="Subscribe"]</code>', 'store-messages' ) ); ?></p>

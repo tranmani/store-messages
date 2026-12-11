@@ -3,7 +3,7 @@
  * Ways to subscribe, and the subscriber's own pages.
  *
  *   Checkout      a checkbox on the (classic) checkout page
- *   My account    a checkbox on Account details
+ *   My account    a checkbox on Account details and on the registration form
  *   Popup         a small sign-up popup, shown after a delay or some scrolling
  *   Shortcode     [store_messages_signup] anywhere
  *   Pages         confirm / unsubscribe / subscribe again, from the links in emails
@@ -40,6 +40,8 @@ class Signup {
 		if ( ! empty( $s['account'] ) ) {
 			add_action( 'woocommerce_edit_account_form', [ __CLASS__, 'account_field' ] );
 			add_action( 'woocommerce_save_account_details', [ __CLASS__, 'account_save' ] );
+			add_action( 'woocommerce_register_form', [ __CLASS__, 'register_field' ] );
+			add_action( 'woocommerce_created_customer', [ __CLASS__, 'register_save' ], 10, 2 );
 		}
 		if ( ! empty( $s['popup'] ) ) {
 			add_action( 'wp_footer', [ __CLASS__, 'popup' ], 5 ); // before footer scripts print (20), so its script is queued in time
@@ -118,6 +120,46 @@ class Signup {
 		} elseif ( $sub ) {
 			Subscribers::unsubscribe( $sub );
 		}
+	}
+
+	/**
+	 * Registration form (My account page, and theme login/register popups that
+	 * print WooCommerce's register hooks). Unticked: signing up is a choice.
+	 */
+	public static function register_field() {
+		?>
+		<p class="woocommerce-form-row form-row form-row-wide stms-optin">
+			<label class="woocommerce-form__label woocommerce-form__label-for-checkbox">
+				<input type="checkbox" class="woocommerce-form__input woocommerce-form__input-checkbox" name="stms_optin" value="1">
+				<span><?php echo esc_html( self::t( 'account_label' ) ); ?></span>
+			</label>
+			<input type="hidden" name="stms_optin_register" value="1">
+		</p>
+		<?php
+	}
+
+	/**
+	 * A new account from the registration form. Accounts made at checkout carry
+	 * no stms_optin_register marker: the checkout checkbox handles those.
+	 */
+	public static function register_save( $user_id, $data = [] ) {
+		// phpcs:ignore WordPress.Security.NonceVerification -- WooCommerce (or the theme) verified the register nonce
+		if ( empty( $_POST['stms_optin_register'] ) || empty( $_POST['stms_optin'] ) ) {
+			return;
+		}
+		$user  = get_userdata( $user_id );
+		$email = $user ? $user->user_email : (string) ( $data['user_email'] ?? '' );
+		if ( '' === $email ) {
+			return;
+		}
+		Subscribers::subscribe( [
+			'email'      => $email,
+			'first_name' => $user ? $user->first_name : '',
+			'last_name'  => $user ? $user->last_name : '',
+			'source'     => 'account',
+			'user_id'    => $user_id,
+			'consent'    => self::settings()['account_label'],
+		] );
 	}
 
 	/* ---------------------------------------------------------------- REST -- */
